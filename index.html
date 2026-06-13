@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GBM – God's Brilliant Manifestation</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;600&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet" />
+
+<!-- Three.js & GSAP from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --navy:   #04060F;
+    --nebula: #0D0120;
+    --purple: #1A0533;
+    --gold:   #F4C430;
+    --gold2:  #FFD966;
+    --cyan:   #00D4FF;
+    --white:  #E8EBF4;
+    --dim:    #8B93B0;
+    --fs-xl:  clamp(2.8rem, 7vw, 6.5rem);
+    --fs-lg:  clamp(1.8rem, 4vw, 3rem);
+    --fs-md:  clamp(1.1rem, 2vw, 1.4rem);
+    --fs-sm:  clamp(0.85rem, 1.2vw, 1rem);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom Cursor ── */
+  #cursor {
+    position: fixed; top:0; left:0; z-index:9999;
+    width:14px; height:14px;
+    border-radius:50%;
+    background: var(--gold);
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed; top:0; left:0; z-index:9998;
+    width:36px; height:36px;
+    border-radius:50%;
+    border: 1px solid rgba(244,196,48,0.5);
+    pointer-events: none;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, width 0.2s ease, height 0.2s ease;
+  }
+
+  /* ── Canvas ── */
+  #bg-canvas {
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    z-index:0;
+    pointer-events: none;
+  }
+
+  /* ── Nav ── */
+  nav {
+    position: fixed; top:0; left:0; right:0;
+    z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 1.4rem 5%;
+    background: linear-gradient(180deg, rgba(4,6,15,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+  }
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing:0.08em;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(244,196,48,0.6);
+    text-decoration: none;
+  }
+  .nav-links {
+    display:flex; gap:2.5rem; list-style:none;
+  }
+  .nav-links a {
+    font-family:'Inter', sans-serif;
+    font-size:0.82rem;
+    font-weight:400;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color: var(--dim);
+    text-decoration:none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    font-family:'Cinzel', serif;
+    font-size:0.78rem;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color: var(--navy);
+    background: var(--gold);
+    padding:0.55rem 1.4rem;
+    border-radius:2px;
+    text-decoration:none;
+    font-weight:700;
+    transition: background 0.3s, box-shadow 0.3s;
+    box-shadow: 0 0 20px rgba(244,196,48,0.3);
+  }
+  .nav-cta:hover { background:var(--gold2); box-shadow:0 0 40px rgba(244,196,48,0.6); }
+
+  /* ── Hero ── */
+  #hero {
+    position:relative; z-index:1;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    text-align:center;
+    padding: 0 5%;
+    overflow:hidden;
+  }
+  .hero-eyebrow {
+    font-family:'Inter', sans-serif;
+    font-size:var(--fs-sm);
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    color: var(--cyan);
+    margin-bottom:1.4rem;
+    opacity:0;
+  }
+  .hero-title {
+    font-family:'Cinzel', serif;
+    font-size:var(--fs-xl);
+    font-weight:900;
+    line-height:1.04;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    background: linear-gradient(135deg, #FFFFFF 0%, var(--gold) 45%, var(--cyan) 100%);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    margin-bottom:0.6rem;
+    opacity:0;
+  }
+  .hero-subtitle {
+    font-family:'Cinzel', serif;
+    font-size:clamp(1rem, 2.5vw, 1.8rem);
+    font-weight:400;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color: var(--gold);
+    opacity:0;
+    margin-bottom:2rem;
+  }
+  .hero-desc {
+    max-width:600px;
+    font-size:var(--fs-md);
+    font-weight:300;
+    line-height:1.8;
+    color: var(--dim);
+    opacity:0;
+    margin-bottom:3rem;
+  }
+  .hero-ctas {
+    display:flex; gap:1.5rem; flex-wrap:wrap; justify-content:center;
+    opacity:0;
+  }
+  .btn-primary {
+    font-family:'Cinzel', serif;
+    font-size:0.82rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color: var(--navy);
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    padding:0.9rem 2.4rem;
+    border-radius:2px;
+    text-decoration:none;
+    font-weight:700;
+    box-shadow: 0 0 40px rgba(244,196,48,0.4), 0 0 80px rgba(244,196,48,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+    display:inline-block;
+  }
+  .btn-primary:hover { transform:translateY(-3px); box-shadow: 0 0 60px rgba(244,196,48,0.7), 0 0 120px rgba(244,196,48,0.2); }
+  .btn-outline {
+    font-family:'Cinzel', serif;
+    font-size:0.82rem;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color: var(--cyan);
+    border: 1px solid rgba(0,212,255,0.5);
+    padding:0.9rem 2.4rem;
+    border-radius:2px;
+    text-decoration:none;
+    font-weight:700;
+    transition: border-color 0.3s, background 0.3s, transform 0.3s;
+    display:inline-block;
+    backdrop-filter: blur(4px);
+  }
+  .btn-outline:hover { border-color:var(--cyan); background:rgba(0,212,255,0.08); transform:translateY(-3px); }
+
+  .hero-scroll {
+    position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+    opacity:0;
+  }
+  .scroll-label { font-size:0.65rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--dim); }
+  .scroll-line {
+    width:1px; height:50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  /* Nebula glow overlay */
+  .nebula-overlay {
+    position:absolute; inset:0; z-index:-1;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 40%, rgba(75,0,130,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 80% 70%, rgba(0,100,200,0.15) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(10,0,30,0.6) 0%, transparent 80%);
+    pointer-events:none;
+  }
+
+  /* ── Section Base ── */
+  section { position:relative; z-index:1; padding: 7rem 5%; }
+  .section-label {
+    font-size:0.72rem;
+    letter-spacing:0.4em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    margin-bottom:1rem;
+    display:block;
+  }
+  .section-title {
+    font-family:'Cinzel', serif;
+    font-size:var(--fs-lg);
+    font-weight:700;
+    line-height:1.2;
+    margin-bottom:1.5rem;
+    letter-spacing:0.02em;
+  }
+
+  /* ── Divider ── */
+  .cosmic-divider {
+    width:100%; height:1px;
+    background: linear-gradient(90deg, transparent 0%, var(--gold) 30%, var(--cyan) 70%, transparent 100%);
+    margin:0 auto;
+    max-width:900px;
+  }
+
+  /* ── Mission Section ── */
+  #mission { text-align:center; }
+  #mission .section-title span { color:var(--gold); }
+  .mission-verse {
+    font-family:'Cinzel', serif;
+    font-size:clamp(1.1rem, 2vw, 1.5rem);
+    font-style:italic;
+    font-weight:400;
+    color:var(--gold);
+    max-width:720px;
+    margin:0 auto 1rem;
+    line-height:1.7;
+    letter-spacing:0.03em;
+    opacity:0;
+  }
+  .mission-verse-ref {
+    font-size:0.8rem;
+    letter-spacing:0.2em;
+    color:var(--dim);
+    text-transform:uppercase;
+  }
+  .pillars {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap:2rem;
+    margin-top:4rem;
+  }
+  .pillar {
+    background: linear-gradient(135deg, rgba(26,5,51,0.7) 0%, rgba(4,6,15,0.8) 100%);
+    border: 1px solid rgba(244,196,48,0.12);
+    border-radius:4px;
+    padding:2.5rem 2rem;
+    opacity:0;
+    transform:translateY(30px);
+    transition: border-color 0.4s, box-shadow 0.4s;
+    position:relative;
+    overflow:hidden;
+  }
+  .pillar::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--gold), var(--cyan));
+    transform:scaleX(0);
+    transition: transform 0.5s ease;
+    transform-origin:left;
+  }
+  .pillar:hover::before { transform:scaleX(1); }
+  .pillar:hover { border-color:rgba(244,196,48,0.3); box-shadow:0 0 40px rgba(244,196,48,0.08); }
+  .pillar-icon { font-size:2.4rem; margin-bottom:1.2rem; display:block; }
+  .pillar-title {
+    font-family:'Cinzel', serif;
+    font-size:1rem;
+    font-weight:700;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:0.8rem;
+  }
+  .pillar-text { font-size:0.92rem; line-height:1.75; color:var(--dim); }
+
+  /* ── Journey / Timeline ── */
+  #journey { }
+  .journey-inner { max-width:900px; margin:0 auto; }
+  .journey-text {
+    font-size:var(--fs-md);
+    line-height:1.85;
+    color:var(--dim);
+    max-width:640px;
+    margin-bottom:3.5rem;
+    opacity:0;
+  }
+  .timeline {
+    position:relative;
+    padding-left:2rem;
+  }
+  .timeline::before {
+    content:'';
+    position:absolute; left:0; top:0; bottom:0; width:1px;
+    background: linear-gradient(180deg, var(--gold) 0%, var(--cyan) 50%, transparent 100%);
+  }
+  .timeline-item {
+    position:relative;
+    padding: 0 0 3rem 2.5rem;
+    opacity:0; transform:translateX(-20px);
+  }
+  .timeline-item::before {
+    content:'';
+    position:absolute; left:-4.5px; top:4px;
+    width:9px; height:9px; border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 12px rgba(244,196,48,0.8);
+  }
+  .timeline-year {
+    font-size:0.7rem; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--cyan); margin-bottom:0.4rem;
+  }
+  .timeline-title {
+    font-family:'Cinzel', serif;
+    font-size:1.1rem; font-weight:700;
+    color:var(--white); margin-bottom:0.4rem;
+  }
+  .timeline-desc { font-size:0.9rem; line-height:1.7; color:var(--dim); }
+
+  /* ── Community ── */
+  #community { text-align:center; }
+  .community-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap:1.5rem;
+    margin-top:4rem;
+  }
+  .community-card {
+    background: radial-gradient(ellipse at top, rgba(26,5,51,0.8) 0%, rgba(4,6,15,0.9) 100%);
+    border:1px solid rgba(0,212,255,0.1);
+    border-radius:4px;
+    padding:2.5rem;
+    opacity:0; transform:scale(0.95);
+    transition:border-color 0.4s, transform 0.4s;
+    cursor:default;
+  }
+  .community-card:hover { border-color:rgba(0,212,255,0.35); transform:scale(1.02) translateY(-4px); box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+  .community-num {
+    font-family:'Cinzel', serif;
+    font-size:3.5rem; font-weight:900;
+    color:var(--gold);
+    line-height:1;
+    margin-bottom:0.5rem;
+    text-shadow:0 0 40px rgba(244,196,48,0.4);
+  }
+  .community-label {
+    font-size:0.78rem; letter-spacing:0.25em; text-transform:uppercase;
+    color:var(--dim); margin-bottom:1rem;
+  }
+  .community-desc { font-size:0.9rem; line-height:1.7; color:var(--dim); }
+
+  /* ── Social ── */
+  #social { text-align:center; }
+  .social-intro {
+    font-size:var(--fs-md); line-height:1.8;
+    color:var(--dim); max-width:540px; margin:0 auto 4rem;
+    opacity:0;
+  }
+  .social-links {
+    display:flex; gap:2rem; justify-content:center; flex-wrap:wrap;
+  }
+  .social-card {
+    display:flex; align-items:center; gap:1.2rem;
+    padding:1.6rem 2.8rem;
+    border-radius:4px;
+    text-decoration:none;
+    font-family:'Cinzel', serif;
+    font-size:1rem; font-weight:700;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    transition: transform 0.35s, box-shadow 0.35s;
+    opacity:0; transform:translateY(20px);
+  }
+  .social-card-fb {
+    background: linear-gradient(135deg, rgba(24,119,242,0.15) 0%, rgba(4,6,15,0.9) 100%);
+    border:1px solid rgba(24,119,242,0.4);
+    color: #4D8FE8;
+  }
+  .social-card-fb:hover { transform:translateY(-6px); box-shadow:0 20px 60px rgba(24,119,242,0.3); border-color:rgba(24,119,242,0.8); }
+  .social-card-tt {
+    background: linear-gradient(135deg, rgba(0,212,255,0.1) 0%, rgba(4,6,15,0.9) 100%);
+    border:1px solid rgba(0,212,255,0.3);
+    color: var(--cyan);
+  }
+  .social-card-tt:hover { transform:translateY(-6px); box-shadow:0 20px 60px rgba(0,212,255,0.25); border-color:rgba(0,212,255,0.7); }
+  .social-icon { width:36px; height:36px; }
+
+  /* ── Join CTA ── */
+  #join {
+    text-align:center;
+    padding:8rem 5%;
+    background: radial-gradient(ellipse 100% 80% at 50% 50%, rgba(26,5,51,0.6) 0%, transparent 70%);
+  }
+  .join-title {
+    font-family:'Cinzel', serif;
+    font-size:var(--fs-lg); font-weight:900;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin-bottom:1.5rem;
+    opacity:0;
+  }
+  .join-title span { color:var(--gold); }
+  .join-sub {
+    font-size:var(--fs-md); line-height:1.8;
+    color:var(--dim); max-width:520px; margin:0 auto 3rem;
+    opacity:0;
+  }
+  .join-btn { opacity:0; }
+
+  /* ── Footer ── */
+  footer {
+    position:relative; z-index:1;
+    padding: 3rem 5%;
+    border-top:1px solid rgba(244,196,48,0.1);
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:1.5rem;
+  }
+  .footer-logo {
+    font-family:'Cinzel Decorative', serif;
+    font-size:1.2rem; font-weight:700;
+    color:var(--gold); letter-spacing:0.1em;
+    opacity:0.8;
+  }
+  .footer-copy {
+    font-size:0.78rem; letter-spacing:0.1em;
+    color:var(--dim); text-align:center;
+  }
+  .footer-links { display:flex; gap:2rem; }
+  .footer-links a {
+    font-size:0.78rem; letter-spacing:0.15em; text-transform:uppercase;
+    color:var(--dim); text-decoration:none; transition:color 0.3s;
+  }
+  .footer-links a:hover { color:var(--gold); }
+
+  /* ── Particle Streaks ── */
+  .streak {
+    position:fixed; pointer-events:none; z-index:0;
+    width:1px; height:60px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    opacity:0;
+  }
+
+  /* ── Responsive ── */
+  @media(max-width:768px) {
+    .nav-links { display:none; }
+    .pillars { grid-template-columns:1fr; }
+    .community-grid { grid-template-columns:1fr; }
+    .social-links { flex-direction:column; align-items:center; }
+  }
+
+  @media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- ── Navigation ── -->
+<nav id="main-nav">
+  <a href="#" class="nav-logo">GBM</a>
+  <ul class="nav-links">
+    <li><a href="#mission">Mission</a></li>
+    <li><a href="#journey">Journey</a></li>
+    <li><a href="#community">Community</a></li>
+    <li><a href="#social">Connect</a></li>
+  </ul>
+  <a href="#join" class="nav-cta">Join the Fleet</a>
+</nav>
+
+<!-- ── Hero ── -->
+<section id="hero">
+  <div class="nebula-overlay"></div>
+  <span class="hero-eyebrow">A Fellowship Beyond the Stars</span>
+  <h1 class="hero-title">GBM</h1>
+  <h2 class="hero-subtitle">God's Brilliant Manifestation</h2>
+  <p class="hero-desc">
+    Navigating the cosmos of faith together — a community built on love, purpose, and the unshakeable light of the divine. We are not just a church. We are a fleet.
+  </p>
+  <div class="hero-ctas">
+    <a href="#mission" class="btn-primary">Begin the Journey</a>
+    <a href="#social" class="btn-outline">Join Our Community</a>
+  </div>
+  <div class="hero-scroll">
+    <span class="scroll-label">Scroll to Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── Divider ── -->
+<div style="padding:0 5%;position:relative;z-index:1"><div class="cosmic-divider"></div></div>
+
+<!-- ── Mission ── -->
+<section id="mission">
+  <span class="section-label">Our Calling</span>
+  <h2 class="section-title">Anchored in <span>Truth</span>,<br>Propelled by <span>Grace</span></h2>
+  <p class="mission-verse">
+    "For I know the plans I have for you, declares the Lord — plans to prosper you and not to harm you, plans to give you hope and a future."
+  </p>
+  <span class="mission-verse-ref">— Jeremiah 29:11</span>
+
+  <div class="pillars">
+    <div class="pillar">
+      <span class="pillar-icon">✦</span>
+      <div class="pillar-title">Faith</div>
+      <p class="pillar-text">A living faith that moves mountains, shapes character, and guides every soul through the unknown reaches of life's journey.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">◈</span>
+      <div class="pillar-title">Fellowship</div>
+      <p class="pillar-text">We travel together. A community that lifts, supports, and shines brighter when united — like constellations telling one story.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">⬡</span>
+      <div class="pillar-title">Purpose</div>
+      <p class="pillar-text">Every life carries a divine blueprint. GBM exists to help you discover yours and walk boldly in the calling you were made for.</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">❋</span>
+      <div class="pillar-title">Worship</div>
+      <p class="pillar-text">From the depths of silence to the heights of praise — our worship transcends time and space, reaching the very throne of God.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Journey ── -->
+<section id="journey">
+  <div class="journey-inner">
+    <span class="section-label">Our Story</span>
+    <h2 class="section-title">The Voyage of<br><span style="color:var(--gold)">GBM</span></h2>
+    <p class="journey-text">
+      Every great movement begins with a single act of faith. GBM started as a spark — a gathering of hearts hungry for truth — and has grown into a living, breathing community that spans hearts, homes, and horizons.
+    </p>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-year">The Beginning</div>
+        <div class="timeline-title">A Seed is Planted</div>
+        <p class="timeline-desc">A small group of believers gather with one shared vision: that God's glory would be brilliantly manifested through ordinary people living extraordinary faith.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">Growth</div>
+        <div class="timeline-title">The Fleet Expands</div>
+        <p class="timeline-desc">Families, youth, and individuals from all walks of life join the journey. Small groups multiply, worship deepens, and the community becomes a sanctuary for the seeking soul.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">Mission</div>
+        <div class="timeline-title">Reaching Beyond</div>
+        <p class="timeline-desc">GBM extends its reach — into neighborhoods, schools, digital spaces — carrying the same message that started everything: God sees you. God knows you. God loves you.</p>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">Today</div>
+        <div class="timeline-title">A Brilliance Uncontained</div>
+        <p class="timeline-desc">From Senai to the ends of the earth, GBM continues its mission. Our digital doors are open, our arms are wide, and our God is faithful. The journey is just beginning.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Community ── -->
+<section id="community">
+  <span class="section-label">The GBM Family</span>
+  <h2 class="section-title">More Than a Church.<br><span style="color:var(--cyan)">A Movement.</span></h2>
+  <div class="community-grid">
+    <div class="community-card">
+      <div class="community-num">∞</div>
+      <div class="community-label">Possibilities</div>
+      <p class="community-desc">In God, every limitation dissolves. Every dream becomes a destination worth navigating toward.</p>
+    </div>
+    <div class="community-card">
+      <div class="community-num">1</div>
+      <div class="community-label">Body, One Spirit</div>
+      <p class="community-desc">Different backgrounds, one family. Diversity is our strength, and unity is our testimony.</p>
+    </div>
+    <div class="community-card">
+      <div class="community-num">7</div>
+      <div class="community-label">Days of Purpose</div>
+      <p class="community-desc">Faith isn't reserved for Sundays. GBM equips you to live with meaning every single day of the week.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Social ── -->
+<section id="social">
+  <span class="section-label">Find Us Online</span>
+  <h2 class="section-title">Join the<br><span style="color:var(--gold)">Constellation</span></h2>
+  <p class="social-intro">
+    Follow our journey across the digital cosmos. Stay connected, be inspired, and let your light be seen alongside ours.
+  </p>
+  <div class="social-links">
+    <!-- Facebook -->
+    <a href="https://www.facebook.com/GBMUNITY" target="_blank" rel="noopener" class="social-card social-card-fb">
+      <svg class="social-icon" viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="8" fill="rgba(24,119,242,0.15)"/>
+        <path d="M22 12h-2.5a1 1 0 00-1 1v2.5H22l-.5 3H18.5V25h-3v-6.5H13.5v-3h2V13c0-2.21 1.79-4 4-4H22v3z" fill="#4D8FE8"/>
+      </svg>
+      GBM Unity
+    </a>
+    <!-- TikTok -->
+    <a href="https://www.tiktok.com/@gbmsenai15?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener" class="social-card social-card-tt">
+      <svg class="social-icon" viewBox="0 0 36 36" fill="none">
+        <rect width="36" height="36" rx="8" fill="rgba(0,212,255,0.08)"/>
+        <path d="M24 13.5c-1.1-.7-1.9-1.8-2.1-3H19.5v11.8c-.05 1.3-1.1 2.35-2.4 2.35A2.4 2.4 0 0114.7 22a2.4 2.4 0 012.4-2.4c.24 0 .46.04.66.1V17.1a5.5 5.5 0 00-.66-.04A5.56 5.56 0 0011.55 22a5.56 5.56 0 005.55 5.55 5.56 5.56 0 005.56-5.55V16.2c.84.6 1.86.95 2.94.95v-2.5c-.6 0-1.18-.17-1.6-.15z" fill="#00D4FF"/>
+      </svg>
+      @GBMSenai15
+    </a>
+  </div>
+</section>
+
+<!-- ── Join CTA ── -->
+<section id="join">
+  <span class="section-label">Come Aboard</span>
+  <h2 class="join-title">Ready to <span>Launch?</span></h2>
+  <p class="join-sub">
+    The greatest voyage is the one toward a life of meaning and belonging. GBM's doors — physical and digital — are open to you.
+  </p>
+  <a href="https://www.facebook.com/GBMUNITY" target="_blank" rel="noopener" class="btn-primary join-btn">Connect With Us</a>
+</section>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="footer-logo">GBM</div>
+  <p class="footer-copy">© 2024 GBM – God's Brilliant Manifestation. All rights reserved.</p>
+  <div class="footer-links">
+    <a href="https://www.facebook.com/GBMUNITY" target="_blank" rel="noopener">Facebook</a>
+    <a href="https://www.tiktok.com/@gbmsenai15?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener">TikTok</a>
+  </div>
+</footer>
+
+
+<script>
+/* ═══════════════════════════════════════════
+   THREE.JS SPACE SCENE
+═══════════════════════════════════════════ */
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x04060F, 1);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 3000);
+  camera.position.set(0, 0, 100);
+
+  /* ── Stars ── */
+  function createStarField(count, range, size, color) {
+    const geo = new THREE.BufferGeometry();
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * range;
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      size,
+      color: new THREE.Color(color),
+      transparent: true,
+      opacity: 0.85,
+      sizeAttenuation: true,
+    });
+    return new THREE.Points(geo, mat);
+  }
+
+  const stars1 = createStarField(4000, 2000, 0.5, 0xE8EBF4);
+  const stars2 = createStarField(1500, 1500, 0.9, 0xF4C430);
+  const stars3 = createStarField(800,  1200, 1.2, 0x00D4FF);
+  scene.add(stars1, stars2, stars3);
+
+  /* ── Nebula Particles ── */
+  function createNebula(count, cx, cy, rx, ry, color) {
+    const geo = new THREE.BufferGeometry();
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const col = new THREE.Color(color);
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const r = Math.random();
+      positions[i * 3]     = cx + Math.cos(angle) * rx * r;
+      positions[i * 3 + 1] = cy + Math.sin(angle) * ry * r;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 120;
+      const bright = 0.1 + Math.random() * 0.5;
+      colors[i * 3]     = col.r * bright;
+      colors[i * 3 + 1] = col.g * bright;
+      colors[i * 3 + 2] = col.b * bright;
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const mat = new THREE.PointsMaterial({ size:1.8, vertexColors:true, transparent:true, opacity:0.6, sizeAttenuation:true });
+    return new THREE.Points(geo, mat);
+  }
+
+  scene.add(createNebula(800, -120, 60, 180, 100, 0x6600CC));
+  scene.add(createNebula(600,  140, -40, 150, 80,  0x003388));
+  scene.add(createNebula(400,   20,  20, 200, 120, 0x990033));
+
+  /* ── Shooting Stars ── */
+  const shootingStars = [];
+  for (let i = 0; i < 8; i++) {
+    const geo = new THREE.BufferGeometry();
+    const pts = [];
+    for (let j = 0; j < 12; j++) pts.push(0, 0, 0);
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+    const mat = new THREE.LineBasicMaterial({ color: 0xFFFFFF, transparent:true, opacity:0 });
+    const line = new THREE.Line(geo, mat);
+    scene.add(line);
+    shootingStars.push({
+      mesh: line,
+      geo,
+      active: false,
+      t: 0,
+      delay: Math.random() * 8,
+      speed: 0.006 + Math.random() * 0.01,
+      startX: 0, startY: 0,
+      dx: 0, dy: 0,
+    });
+  }
+
+  function fireShootingStar(ss) {
+    ss.active = true;
+    ss.t = 0;
+    ss.startX = (Math.random() - 0.5) * 400;
+    ss.startY = 100 + Math.random() * 80;
+    ss.dx = (Math.random() - 0.5) * 300;
+    ss.dy = -(120 + Math.random() * 80);
+    ss.mesh.material.opacity = 1;
+  }
+
+  /* ── Ships ── */
+  function createShip(scale, color) {
+    const group = new THREE.Group();
+
+    // Body
+    const bodyGeo = new THREE.CylinderGeometry(0.3 * scale, 1.2 * scale, 5 * scale, 8);
+    const bodyMat = new THREE.MeshPhongMaterial({ color, emissive: color, emissiveIntensity: 0.3, shininess: 80 });
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.rotation.z = Math.PI / 2;
+    group.add(body);
+
+    // Wing Left
+    const wingGeo = new THREE.ConeGeometry(1.5 * scale, 3 * scale, 4);
+    const wingMat = new THREE.MeshPhongMaterial({ color: 0x334466, emissive: 0x001133, shininess: 60 });
+    const wingL = new THREE.Mesh(wingGeo, wingMat);
+    wingL.position.set(0, 1.2 * scale, 0);
+    wingL.rotation.z = -Math.PI / 6;
+    group.add(wingL);
+
+    // Wing Right
+    const wingR = wingL.clone();
+    wingR.position.set(0, -1.2 * scale, 0);
+    wingR.rotation.z = Math.PI + Math.PI / 6;
+    group.add(wingR);
+
+    // Thruster glow
+    const thrGeo = new THREE.SphereGeometry(0.5 * scale, 8, 8);
+    const thrMat = new THREE.MeshBasicMaterial({ color: 0x00D4FF, transparent:true, opacity:0.8 });
+    const thr = new THREE.Mesh(thrGeo, thrMat);
+    thr.position.set(-2.5 * scale, 0, 0);
+    group.add(thr);
+
+    // Point light on thruster
+    const light = new THREE.PointLight(0x00D4FF, 0.8, 15 * scale);
+    light.position.set(-2.5 * scale, 0, 0);
+    group.add(light);
+
+    return group;
+  }
+
+  const ships = [];
+  const shipColors = [0xF4C430, 0x00D4FF, 0xCC88FF, 0xFF6644, 0xFFFFFF];
+  for (let i = 0; i < 7; i++) {
+    const scale = 0.5 + Math.random() * 1.5;
+    const ship = createShip(scale, shipColors[i % shipColors.length]);
+    ship.position.set(
+      (Math.random() - 0.5) * 300,
+      (Math.random() - 0.5) * 200,
+      -50 - Math.random() * 300
+    );
+    ship.rotation.y = Math.PI / 2 + (Math.random() - 0.5) * 0.5;
+    ship.rotation.z = (Math.random() - 0.5) * 0.3;
+    const vx = 0.04 + Math.random() * 0.12;
+    const vy = (Math.random() - 0.5) * 0.03;
+    ships.push({ mesh: ship, vx, vy, scale });
+    scene.add(ship);
+  }
+
+  /* ── Ambient & Directional Lights ── */
+  scene.add(new THREE.AmbientLight(0x111133, 1));
+  const dirLight = new THREE.DirectionalLight(0xF4C430, 0.5);
+  dirLight.position.set(100, 100, 50);
+  scene.add(dirLight);
+  const dirLight2 = new THREE.DirectionalLight(0x00D4FF, 0.3);
+  dirLight2.position.set(-100, -50, 80);
+  scene.add(dirLight2);
+
+  /* ── Mouse Parallax ── */
+  let mouseX = 0, mouseY = 0;
+  let targetX = 0, targetY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  /* ── Scroll ── */
+  let scrollY = 0;
+  window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+  /* ── Resize ── */
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  /* ── Main Animation Loop ── */
+  let frame = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    frame++;
+
+    // Parallax
+    targetX += (mouseX * 8 - targetX) * 0.04;
+    targetY += (-mouseY * 5 - targetY) * 0.04;
+    camera.position.x = targetX;
+    camera.position.y = targetY;
+    camera.position.z = 100 - scrollY * 0.04;
+
+    // Rotate star layers
+    stars1.rotation.y += 0.00008;
+    stars2.rotation.y -= 0.00005;
+    stars2.rotation.x += 0.00003;
+    stars3.rotation.z += 0.00006;
+
+    // Animate ships
+    ships.forEach((s, i) => {
+      s.mesh.position.x += s.vx;
+      s.mesh.position.y += Math.sin(frame * 0.008 + i) * 0.03;
+      s.mesh.rotation.y = Math.PI / 2 + Math.sin(frame * 0.006 + i) * 0.15;
+      if (s.mesh.position.x > 220) s.mesh.position.x = -220;
+    });
+
+    // Shooting stars
+    shootingStars.forEach((ss, i) => {
+      if (!ss.active) {
+        ss.delay -= 0.016;
+        if (ss.delay <= 0) { fireShootingStar(ss); ss.delay = 4 + Math.random() * 10; }
+        return;
+      }
+      ss.t += ss.speed;
+      if (ss.t > 1) { ss.active = false; ss.mesh.material.opacity = 0; return; }
+
+      const tailLen = 12;
+      const pos = ss.geo.attributes.position.array;
+      for (let j = 0; j < tailLen; j++) {
+        const frac = (ss.t - j * 0.008);
+        if (frac < 0) { pos[j * 3] = pos[j * 3 + 1] = pos[j * 3 + 2] = 0; continue; }
+        pos[j * 3]     = ss.startX + ss.dx * frac;
+        pos[j * 3 + 1] = ss.startY + ss.dy * frac;
+        pos[j * 3 + 2] = -50;
+      }
+      ss.geo.attributes.position.needsUpdate = true;
+      ss.mesh.material.opacity = Math.sin(ss.t * Math.PI);
+    });
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+
+/* ═══════════════════════════════════════════
+   GSAP ANIMATIONS
+═══════════════════════════════════════════ */
+gsap.registerPlugin(ScrollTrigger);
+
+/* Nav entrance */
+gsap.from('#main-nav', { y: -60, opacity: 0, duration: 1.2, ease:'power3.out', delay:0.2 });
+
+/* Hero sequence */
+const heroTl = gsap.timeline({ delay: 0.5 });
+heroTl
+  .to('.hero-eyebrow',  { opacity:1, y:0, duration:0.9, ease:'power2.out' })
+  .to('.hero-title',    { opacity:1, y:0, duration:1.1, ease:'power3.out' }, '-=0.4')
+  .to('.hero-subtitle', { opacity:1, y:0, duration:0.9, ease:'power2.out' }, '-=0.6')
+  .to('.hero-desc',     { opacity:1, y:0, duration:0.8, ease:'power2.out' }, '-=0.4')
+  .to('.hero-ctas',     { opacity:1, y:0, duration:0.8, ease:'power2.out' }, '-=0.3')
+  .to('.hero-scroll',   { opacity:1, duration:1,   ease:'power2.out' }, '-=0.2');
+
+/* Set initial states */
+gsap.set(['.hero-eyebrow','.hero-title','.hero-subtitle','.hero-desc','.hero-ctas'], { y:30 });
+gsap.set('.hero-scroll', { opacity:0 });
+
+/* Mission verse */
+gsap.to('.mission-verse', {
+  opacity:1, y:0, duration:1,
+  scrollTrigger:{ trigger:'#mission', start:'top 70%' }
+});
+gsap.set('.mission-verse', { y:20 });
+
+/* Pillars stagger */
+gsap.to('.pillar', {
+  opacity:1, y:0, duration:0.7, stagger:0.15, ease:'power2.out',
+  scrollTrigger:{ trigger:'.pillars', start:'top 75%' }
+});
+
+/* Journey text */
+gsap.to('.journey-text', {
+  opacity:1, duration:0.9,
+  scrollTrigger:{ trigger:'#journey', start:'top 70%' }
+});
+
+/* Timeline items */
+gsap.to('.timeline-item', {
+  opacity:1, x:0, duration:0.7, stagger:0.2, ease:'power2.out',
+  scrollTrigger:{ trigger:'.timeline', start:'top 75%' }
+});
+
+/* Community cards */
+gsap.to('.community-card', {
+  opacity:1, scale:1, duration:0.7, stagger:0.15, ease:'back.out(1.4)',
+  scrollTrigger:{ trigger:'#community', start:'top 70%' }
+});
+
+/* Social intro */
+gsap.to('.social-intro', {
+  opacity:1, duration:0.9,
+  scrollTrigger:{ trigger:'#social', start:'top 70%' }
+});
+
+/* Social cards */
+gsap.to('.social-card', {
+  opacity:1, y:0, duration:0.7, stagger:0.2, ease:'power2.out',
+  scrollTrigger:{ trigger:'.social-links', start:'top 80%' }
+});
+
+/* Join section */
+gsap.to(['.join-title','.join-sub','.join-btn'], {
+  opacity:1, y:0, duration:0.8, stagger:0.2, ease:'power2.out',
+  scrollTrigger:{ trigger:'#join', start:'top 70%' }
+});
+gsap.set(['.join-title','.join-sub','.join-btn'], { y:25 });
+
+/* Section titles pulse on enter */
+document.querySelectorAll('.section-title').forEach(el => {
+  gsap.from(el, {
+    opacity:0, y:30, duration:0.9, ease:'power2.out',
+    scrollTrigger:{ trigger:el, start:'top 80%' }
+  });
+});
+
+/* ── Floating number counter ── */
+function animateCounter(el, target, suffix='') {
+  const obj = { val: 0 };
+  if (!isNaN(target)) {
+    gsap.to(obj, {
+      val: target,
+      duration: 2.5,
+      ease: 'power2.out',
+      onUpdate() { el.textContent = Math.round(obj.val) + suffix; },
+      scrollTrigger: { trigger: el, start:'top 80%', once:true }
+    });
+  }
+}
+
+/* ── Cursor ── */
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let curX = 0, curY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  curX = e.clientX; curY = e.clientY;
+  gsap.to(cursor, { x: curX, y: curY, duration: 0.05 });
+});
+
+function updateRing() {
+  ringX += (curX - ringX) * 0.12;
+  ringY += (curY - ringY) * 0.12;
+  gsap.set(cursorRing, { x: ringX, y: ringY });
+  requestAnimationFrame(updateRing);
+}
+updateRing();
+
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    gsap.to(cursor, { scale:1.8, duration:0.3 });
+    gsap.to(cursorRing, { scale:1.6, borderColor:'rgba(244,196,48,0.9)', duration:0.3 });
+  });
+  el.addEventListener('mouseleave', () => {
+    gsap.to(cursor, { scale:1, duration:0.3 });
+    gsap.to(cursorRing, { scale:1, borderColor:'rgba(244,196,48,0.5)', duration:0.3 });
+  });
+});
+
+/* ── Nav scroll behavior ── */
+ScrollTrigger.create({
+  start:'top -80',
+  onUpdate(self) {
+    const nav = document.getElementById('main-nav');
+    if (self.direction === 1) {
+      nav.style.background = 'rgba(4,6,15,0.97)';
+      nav.style.backdropFilter = 'blur(12px)';
+    } else {
+      nav.style.background = 'linear-gradient(180deg, rgba(4,6,15,0.95) 0%, transparent 100%)';
+      nav.style.backdropFilter = 'blur(2px)';
+    }
+  }
+});
+
+/* ── Gold glow pulse on GBM logo ── */
+gsap.to('.nav-logo', {
+  textShadow:'0 0 50px rgba(244,196,48,0.9)',
+  duration:2, repeat:-1, yoyo:true, ease:'sine.inOut'
+});
+</script>
+</body>
+</html>
